@@ -15,9 +15,11 @@
 | If you want to… | Open this |
 |---|---|
 | Read the full research write-up | [`report/nhanes_metal_nutrition_biomarkers.html`](report/nhanes_metal_nutrition_biomarkers.html) (also as [PDF](report/nhanes_metal_nutrition_biomarkers.pdf)) |
-| Read a one-page summary | [`docs/executive_summary.md`](docs/executive_summary.md) |
+| Read a one-page portfolio summary | [`docs/project_summary.md`](docs/project_summary.md) |
+| Read a one-page hiring-team summary | [`docs/executive_summary.md`](docs/executive_summary.md) |
+| Understand the full methodology | [`docs/methodology.md`](docs/methodology.md) |
+| Look up any analysis variable | [`docs/data_dictionary.md`](docs/data_dictionary.md) · [`docs/variable_dictionary.md`](docs/variable_dictionary.md) |
 | Understand methods and statistical decisions | [`docs/methods_notes.md`](docs/methods_notes.md) |
-| Look up any analysis variable | [`docs/variable_dictionary.md`](docs/variable_dictionary.md) |
 | Reproduce everything in one command | [`run_all.R`](run_all.R) — `Rscript run_all.R` |
 | Inspect the regression code | [`R/05_regression_models.R`](R/05_regression_models.R) |
 
@@ -163,10 +165,18 @@ nhanes-metal-nutrition-biomarkers/
 │   ├── nhanes_metal_nutrition_biomarkers.html ← Rendered (self-contained)
 │   └── nhanes_metal_nutrition_biomarkers.pdf  ← Rendered
 │
-└── docs/
-    ├── analytic_plan.md        ← Pre-analysis plan with hypotheses
-    ├── variable_dictionary.md  ← All variables with NHANES names and coding
-    └── methods_notes.md        ← Methodological decisions and rationale
+├── docs/
+│   ├── analytic_plan.md        ← Pre-analysis plan with hypotheses
+│   ├── variable_dictionary.md  ← All variables with NHANES names and coding
+│   ├── methods_notes.md        ← Methodological decisions and rationale
+│   ├── executive_summary.md    ← One-page summary for hiring teams
+│   ├── project_summary.md      ← Portfolio-ready one-page summary
+│   ├── methodology.md          ← Structured workflow documentation
+│   ├── data_dictionary.md      ← Variable definitions with NHANES cross-refs
+│   └── brief/                  ← PDF project brief (Allen_Xu_NHANES_Project_Brief.pdf)
+│
+└── archive/
+    └── old_nhanes_project/     ← Prior working directory (reference only)
 ```
 
 ---

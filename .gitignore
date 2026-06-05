@@ -12,19 +12,40 @@
 .DS_Store
 Thumbs.db
 
-# --- Raw NHANES data (large binary XPT files; download via 01_download_data.R)
-data/raw/
+# --- Python / Jupyter artifacts ----------------------------------------------
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
 
-# --- Processed datasets (reproducible from raw data + scripts) ---------------
-data/processed/*.rds
-data/processed/*.csv
-data/processed/*.parquet
-data/processed/*.RDS
+# --- Environment / secrets ---------------------------------------------------
+.env
+.venv/
+venv/
+renv/
 
-# --- Large data / archive file types -----------------------------------------
+# --- Raw NHANES data (large binary; download via R/01_download_data.R) ------
+data/raw/*
+!data/raw/.gitkeep
+
+# --- Processed datasets (reproducible from scripts; do not commit) ----------
+data/processed/*
+!data/processed/.gitkeep
+
+# --- Raw data file types — block globally to prevent accidental commits ------
 *.xpt
+*.parquet
 *.zip
 *.gz
+
+# Spreadsheet raw data formats
+*.xlsx
+*.xls
+
+# CSV files — block globally; allow specific tracked outputs below
+*.csv
+!outputs/**/*.csv
+!outputs/tables/*.csv
+!data/codebook/*.csv
 
 # --- Quarto render cache and intermediate files ------------------------------
 _freeze/
@@ -34,9 +55,5 @@ _freeze/
 # --- Log files ---------------------------------------------------------------
 *.log
 
-# --- Environment / secrets ---------------------------------------------------
-.env
-renv/
-
-# --- Allow codebook markdown files ------------------------------------------
-!data/codebook/*.md
+# --- Temporary / misc -------------------------------------------------------
+outputs/tmp/
