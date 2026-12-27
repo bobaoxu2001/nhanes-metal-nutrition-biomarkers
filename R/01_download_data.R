@@ -20,25 +20,16 @@
 # =============================================================================
 
 source(here::here("R", "00_setup.R"))
+source(here::here("R", "cache.R"))
 library(haven)
 
 message("=== 01_download_data.R: starting data download ===\n")
 
 CDC_BASE <- "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/"
 
-nhanes_files_j <- c(
-  DEMO   = "DEMO_J",    # Demographics + survey weights
-  PBCD   = "PBCD_J",   # Blood Cd, Pb, Hg, Se, Mn
-  HSCRP  = "HSCRP_J",  # High-Sensitivity C-Reactive Protein
-  GHB    = "GHB_J",    # Glycohemoglobin (HbA1c)
-  TCHOL  = "TCHOL_J",  # Total Cholesterol
-  HDL    = "HDL_J",    # HDL Cholesterol
-  BPX    = "BPX_J",    # Blood Pressure
-  BPQ    = "BPQ_J",    # Blood Pressure Questionnaire
-  BMX    = "BMX_J",    # Body Measures
-  DR1TOT = "DR1TOT_J", # 24-hr Dietary Recall Day 1
-  SMQ    = "SMQ_J"     # Smoking
-)
+# File membership lives in 00_setup.R. Preserve the domain names in exports.
+nhanes_files_j <- unlist(nhanes_files, use.names = FALSE)
+names(nhanes_files_j) <- sub("_J$", "", nhanes_files_j)
 
 # -----------------------------------------------------------------------------
 # Helper: download one NHANES XPT -> save as .rds
@@ -47,20 +38,22 @@ download_nhanes_xpt <- function(file_name, base_url = CDC_BASE,
                                 out_dir = dir_raw, force = FALSE) {
   out_path <- file.path(out_dir, paste0(file_name, ".rds"))
 
-  if (file.exists(out_path) && !force) {
+  cached <- if (!force) read_cached_table(out_path) else NULL
+  if (!is.null(cached)) {
     sz <- round(file.size(out_path) / 1024, 1)
     message(glue("  [skip] {file_name}.rds ({sz} KB)"))
-    return(invisible(readRDS(out_path)))
+    return(invisible(cached))
   }
 
   url <- paste0(base_url, file_name, ".XPT")
   message(glue("  [download] {file_name} ..."))
 
   tf <- tempfile(fileext = ".XPT")
+  on.exit(unlink(tf), add = TRUE)
 
   # curl is more reliable than R's download.file for large files
   ret <- tryCatch(
-    system2("curl", args = c("-sS", "-L", "--max-time", "180",
+    system2("curl", args = c("-fsS", "-L", "--max-time", "180",
                               "--retry", "3", "--retry-delay", "5",
                               "-o", shQuote(tf), shQuote(url)),
             stdout = FALSE, stderr = FALSE),
@@ -98,7 +91,7 @@ download_nhanes_xpt <- function(file_name, base_url = CDC_BASE,
   )
 
   if (!is.null(dat) && nrow(dat) > 0) {
-    saveRDS(dat, out_path)
+    publish_cached_table(dat, out_path)
     message(glue("    -> {nrow(dat)} rows x {ncol(dat)} cols"))
   }
   invisible(dat)
@@ -118,7 +111,7 @@ status_df <- tibble(
   domain  = names(nhanes_files_j),
   file    = nhanes_files_j,
   rds     = file.path(dir_raw, paste0(nhanes_files_j, ".rds")),
-  exists  = file.exists(rds),
+  exists  = file.exists(rds) & map_lgl(downloaded, ~ is.data.frame(.x) && nrow(.x) > 0L),
   size_kb = ifelse(exists, round(file.size(rds) / 1024, 1), NA_real_)
 )
 print(status_df)
